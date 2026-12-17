@@ -1,0 +1,37 @@
+%% 机动车年检报告智能解读系统技术路线图
+flowchart LR
+    classDef step fill:#EEF4F8,stroke:#315F7D,stroke-width:1.5px,color:#172A3A
+    classDef store fill:#FFF1E3,stroke:#B66A2B,stroke-width:1.5px,color:#172A3A
+    classDef check fill:#ECF5F0,stroke:#2D7658,stroke-width:1.5px,color:#172A3A
+    classDef error fill:#FBEDEC,stroke:#B7443A,stroke-width:1.5px,color:#7A2C25
+    classDef terminal fill:#E4F2E9,stroke:#256A4A,stroke-width:2px,color:#184832
+
+    A(["报告输入<br/>PDF / 扫描图片"]):::step
+    B["文档预处理<br/>文本提取 / 图像校正"]:::step
+    C["表格识别<br/>单元格 · 文字 · 坐标 · 置信度"]:::step
+    D["Schema 映射与校验<br/>字段 · 单位 · 范围 · 完整性"]:::step
+    E["规则判定<br/>车型 · 燃料 · 标准版本 · 限值"]:::step
+    F["标准条款检索<br/>BM25 + 向量混合召回"]:::step
+    G["LLM 解释生成<br/>不合格原因 · 摘要 · 复检提示"]:::step
+    H["证据校验<br/>数值 · 引用 · 项目覆盖"]:::check
+    V{"校验通过？"}:::check
+    I(["输出解读与原文依据"]):::terminal
+    J["多模态复核 / 人工确认"]:::error
+    X(["拒答或转人工复核"]):::error
+    RULES[("规则库")]:::store
+    KB[("标准条款知识库")]:::store
+
+    A --> B --> C --> D --> E --> F --> G --> H --> V
+    V -->|"通过"| I
+    V -->|"失败"| X
+    D -->|"低置信度"| J
+    J --> D
+    E -->|"判定冲突"| X
+    RULES -.-> E
+    KB -.-> F
+    D -.->|"已确认事实"| G
+    E -.->|"仅传判定结果"| G
+
+    NOTE["设计边界：规则负责判定；LLM 只负责解释；证据校验通过后才输出。"]
+    style NOTE fill:#F4F5F7,stroke:#9AA6B2,stroke-dasharray:5 4,color:#4B5563
+```
